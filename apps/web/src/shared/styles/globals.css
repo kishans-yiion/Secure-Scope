@@ -345,26 +345,6 @@ pre.code-box {
   box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
 }
 
-.section-illustration {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 12px 16px;
-  margin-bottom: 16px;
-  border-radius: 10px;
-  background: rgba(11, 17, 32, 0.62);
-  border: 1px solid rgba(16, 185, 129, 0.22);
-}
-
-.section-illustration img {
-  width: 118px;
-  height: 74px;
-  object-fit: cover;
-  border-radius: 8px;
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  flex-shrink: 0;
-}
-
 .card tbody tr {
   transition: background-color 0.15s ease;
 }

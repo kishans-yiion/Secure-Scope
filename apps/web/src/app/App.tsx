@@ -627,16 +627,6 @@ ${report.aiExecutiveSummary ? `<div class="box"><b>AI-Assisted Executive Summary
                 </div>
               </div>
 
-              <div className="section-illustration">
-                <img src="/illustrations/risk-analytics.jpg" alt="Risk assessment and security analytics" />
-                <div>
-                  <strong style={{ color: '#f8fafc' }}>Risk Assessment &amp; Security Analytics</strong>
-                  <div className="muted" style={{ fontSize: '0.84rem', marginTop: 2 }}>
-                    Weighted posture scoring, severity distribution, and live tool coverage across authorized assessments.
-                  </div>
-                </div>
-              </div>
-
               <div className="grid-4">
                 <div className="card" style={{ borderTop: '3px solid #38bdf8' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -1136,15 +1126,6 @@ ${report.aiExecutiveSummary ? `<div class="box"><b>AI-Assisted Executive Summary
                     <button className="btn btn-danger" type="button" onClick={() => void handleClearLast('website')}>
                       Clear Last Data
                     </button>
-                  </div>
-                </div>
-                <div className="section-illustration" style={{ marginTop: 10 }}>
-                  <img src="/illustrations/website-scanning.jpg" alt="Website security and URL scanning" />
-                  <div>
-                    <strong style={{ color: '#f8fafc' }}>Authorized Website &amp; URL Scanning</strong>
-                    <div className="muted" style={{ fontSize: '0.84rem', marginTop: 2 }}>
-                      Scope-verified DNS, TLS, header, crawler, and optional active security checks on approved targets.
-                    </div>
                   </div>
                 </div>
                 <form
@@ -1935,15 +1916,6 @@ ${report.aiExecutiveSummary ? `<div class="box"><b>AI-Assisted Executive Summary
                     Clear Last Data
                   </button>
                 </div>
-                <div className="section-illustration">
-                  <img src="/illustrations/vulnerability-detection.jpg" alt="Vulnerability identification" />
-                  <div>
-                    <strong style={{ color: '#f8fafc' }}>Vulnerability Identification &amp; Triage</strong>
-                    <div className="muted" style={{ fontSize: '0.84rem', marginTop: 2 }}>
-                      Normalized findings with CVSS scoring, root cause, evidence artifacts, and advisory AI explanations.
-                    </div>
-                  </div>
-                </div>
                 <div className="tab-strip">
                   {['all', 'critical', 'high', 'medium', 'low', 'info'].map((s) => (
                     <button key={s} className={`tab-chip ${sevFilter === s ? 'active' : ''}`} onClick={() => setSevFilter(s)}>
@@ -2172,15 +2144,6 @@ ${report.aiExecutiveSummary ? `<div class="box"><b>AI-Assisted Executive Summary
             <div className="grid-2">
               <div className="card" style={{ gridColumn: '1 / -1' }}>
                 <h3>Generate Security Assessment Report – Phase 1</h3>
-                <div className="section-illustration">
-                  <img src="/illustrations/verified-reports.jpg" alt="Verified security reports" />
-                  <div>
-                    <strong style={{ color: '#f8fafc' }}>Verified Security Reports &amp; Attestation</strong>
-                    <div className="muted" style={{ fontSize: '0.84rem', marginTop: 2 }}>
-                      Generate PDF 1.4 reports, HTML certificates, and SHA-256 tamper-evident integrity hashes.
-                    </div>
-                  </div>
-                </div>
                 {audits.map((a) => (
                   <div key={a.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: '1px solid var(--border)' }}>
                     <div>
