@@ -36,9 +36,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .layout { display: grid; grid-template-columns: 260px 1fr; height: 100vh; overflow: hidden; }
 
 .sidebar {
-  background: rgba(3, 9, 23, 0.48);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(3, 9, 23, 0.28);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   border-right: 1px solid rgba(56, 189, 248, 0.22);
   padding: 20px 14px;
   display: flex;
@@ -100,9 +100,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .main-area { display: flex; flex-direction: column; min-width: 0; height: 100vh; overflow: hidden; }
 
 .topbar {
-  background: rgba(3, 9, 23, 0.44);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(3, 9, 23, 0.28);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   border-bottom: 1px solid rgba(56, 189, 248, 0.22);
   padding: 12px 24px;
   display: flex;
