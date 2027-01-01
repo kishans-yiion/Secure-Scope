@@ -8,7 +8,7 @@ export function RiskGauge({ score, category }: { score: number; category: string
   const circ = Math.PI * radius;
   const offset = circ - (clamped / 100) * circ;
   const stroke =
-    category === 'Critical' ? '#ef4444' : category === 'High' ? '#f97316' : category === 'Medium' ? '#f59e0b' : '#10b981';
+    category === 'Critical' ? '#f43f5e' : category === 'High' ? '#fb923c' : category === 'Medium' ? '#fbbf24' : '#34d399';
 
   const angleRad = Math.PI - (clamped / 100) * Math.PI;
   const needleX = cx + radius * Math.cos(angleRad);
@@ -19,10 +19,10 @@ export function RiskGauge({ score, category }: { score: number; category: string
       <svg width="190" height="108" viewBox="0 0 190 108">
         <defs>
           <linearGradient id="riskArcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#10b981" />
-            <stop offset="35%" stopColor="#f59e0b" />
-            <stop offset="68%" stopColor="#f97316" />
-            <stop offset="100%" stopColor="#ef4444" />
+            <stop offset="0%" stopColor="#34d399" />
+            <stop offset="35%" stopColor="#fbbf24" />
+            <stop offset="68%" stopColor="#fb923c" />
+            <stop offset="100%" stopColor="#f43f5e" />
           </linearGradient>
         </defs>
         <path

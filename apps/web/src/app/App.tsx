@@ -654,18 +654,20 @@ ${report.aiExecutiveSummary ? `<div class="box"><b>AI-Assisted Executive Summary
                     critCnt > 0
                       ? `Critical exposure (${critCnt} critical): Direct exploitation or severe data compromise risk — remediate immediately.`
                       : highCnt > 0
-                        ? `Elevated exposure (${highCnt} high): Significant weakness attackers can leverage — prioritize fixes now.`
+                        ? `High exposure (${highCnt} high): Significant weakness attackers can leverage — prioritize fixes now.`
                         : score >= 70
-                          ? `High cumulative score (${medCnt} medium, ${lowCnt} low): Multiple defense-in-depth gaps can chain together.`
-                          : score >= 15
-                            ? `Moderate exposure (${medCnt} medium, ${lowCnt} low): Defense-in-depth gaps (e.g., missing HSTS/CSP, mixed content) weaken browser & transport security.`
-                            : `Low baseline risk: No critical/high gaps detected; maintain periodic scans.`;
+                          ? `Critical cumulative score (${medCnt} medium, ${lowCnt} low): Multiple defense-in-depth gaps can chain together.`
+                          : score >= 35
+                            ? `High cumulative exposure (${medCnt} medium, ${lowCnt} low): Multiple defense-in-depth gaps (e.g., missing HSTS/CSP, mixed content) weaken browser & transport security.`
+                            : score >= 15
+                              ? `Moderate exposure (${medCnt} medium, ${lowCnt} low): Harden headers, TLS, and cookies to reduce attack surface.`
+                              : `Low baseline risk: No critical/high gaps detected; maintain periodic scans.`;
                   const accentColor =
-                    category === 'Critical' ? '#ef4444' : category === 'High' ? '#f97316' : category === 'Medium' ? '#f59e0b' : '#10b981';
+                    category === 'Critical' ? '#f43f5e' : category === 'High' ? '#fb923c' : category === 'Medium' ? '#fbbf24' : '#34d399';
                   const sevMeta = [
-                    { key: 'critical', label: 'Critical (×30 pts)', color: '#ef4444' },
-                    { key: 'high', label: 'High (×18 pts)', color: '#f97316' },
-                    { key: 'medium', label: 'Medium (×9 pts)', color: '#f59e0b' },
+                    { key: 'critical', label: 'Critical (×30 pts)', color: '#f43f5e' },
+                    { key: 'high', label: 'High (×18 pts)', color: '#fb923c' },
+                    { key: 'medium', label: 'Medium (×9 pts)', color: '#fbbf24' },
                     { key: 'low', label: 'Low (×4 pts)', color: '#38bdf8' },
                     { key: 'info', label: 'Informational (×1 pt)', color: '#94a3b8' },
                   ];
@@ -673,23 +675,23 @@ ${report.aiExecutiveSummary ? `<div class="box"><b>AI-Assisted Executive Summary
                   return (
                     <div className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minWidth: 0, height: '100%' }}>
                       <div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                           <h3 style={{ margin: 0 }}>Risk Level &amp; Severity Meters</h3>
-                          <span className="pill" style={{ background: `${accentColor}22`, color: accentColor, borderColor: `${accentColor}55` }}>
+                          <span className="pill" style={{ background: `${accentColor}1f`, color: accentColor, borderColor: `${accentColor}4d` }}>
                             {category} ({score}/100)
                           </span>
                         </div>
                         <RiskGauge score={score} category={category} />
-                        <p className="muted" style={{ textAlign: 'center', marginBottom: 10, fontSize: '0.84rem', wordBreak: 'break-word' }}>
+                        <p className="muted" style={{ textAlign: 'center', marginBottom: 12, fontSize: '0.84rem', wordBreak: 'break-word' }}>
                           {dashboard.latestAudit ? dashboard.latestAudit.title : 'No audits yet'}
                         </p>
                       </div>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
-                        <div style={{ padding: '10px 12px', borderRadius: 8, background: 'rgba(15, 23, 42, 0.55)', border: `1px solid ${accentColor}44`, fontSize: '0.82rem' }}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                        <div style={{ padding: '10px 12px', borderRadius: 8, background: 'rgba(11, 17, 32, 0.72)', border: '1px solid rgba(148, 163, 184, 0.16)', borderLeft: `3px solid ${accentColor}`, fontSize: '0.82rem' }}>
                           <strong style={{ color: '#f8fafc' }}>Why this can be risky:</strong>{' '}
                           <span className="muted" style={{ fontSize: '0.82rem' }}>{riskWhy}</span>
                           <div className="muted" style={{ fontSize: '0.77rem', marginTop: 4 }}>
-                            Weighted Score: {critCnt}×30 + {highCnt}×18 + {medCnt}×9 + {lowCnt}×4 + {infoCnt}×1 = <strong>{rawWeighted}</strong>{rawWeighted > 100 ? ' (capped at 100)' : '/100'}
+                            Weighted Score: {critCnt}×30 + {highCnt}×18 + {medCnt}×9 + {lowCnt}×4 + {infoCnt}×1 = <strong style={{ color: '#f8fafc' }}>{rawWeighted}</strong>{rawWeighted > 100 ? ' (capped at 100)' : '/100'}
                           </div>
                         </div>
                         <div>
@@ -697,8 +699,8 @@ ${report.aiExecutiveSummary ? `<div class="box"><b>AI-Assisted Executive Summary
                             <span className="muted">Posture Scale (Low 0-14 • Med 15-34 • High 35-69 • Crit 70+)</span>
                             <strong style={{ color: accentColor }}>{score}/100</strong>
                           </div>
-                          <div style={{ height: 9, background: 'linear-gradient(90deg, #10b981 0%, #f59e0b 35%, #f97316 65%, #ef4444 100%)', borderRadius: 999, position: 'relative' }}>
-                            <div style={{ position: 'absolute', left: `calc(${Math.min(100, Math.max(0, score))}% - 5px)`, top: -2, width: 10, height: 13, borderRadius: 3, background: '#fff', border: '2px solid #0b1120' }} />
+                          <div style={{ height: 8, background: 'linear-gradient(90deg, #34d399 0%, #fbbf24 35%, #fb923c 68%, #f43f5e 100%)', borderRadius: 999, position: 'relative' }}>
+                            <div style={{ position: 'absolute', left: `calc(${Math.min(100, Math.max(0, score))}% - 5px)`, top: -2, width: 10, height: 12, borderRadius: 3, background: '#f8fafc', border: '2px solid #0b1120' }} />
                           </div>
                         </div>
                         {sevMeta.map((sm) => {
@@ -706,7 +708,7 @@ ${report.aiExecutiveSummary ? `<div class="box"><b>AI-Assisted Executive Summary
                           const pct = Math.round((cnt / totalSev) * 100);
                           return (
                             <div key={sm.key}>
-                              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', marginBottom: 3 }}>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', marginBottom: 3 }}>
                                 <span>{sm.label}</span>
                                 <strong>{cnt} ({sevRows.length ? pct : 0}%)</strong>
                               </div>
@@ -738,39 +740,54 @@ ${report.aiExecutiveSummary ? `<div class="box"><b>AI-Assisted Executive Summary
                     return (
                       <>
                         <div>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
                             <h3 style={{ margin: 0 }}>Assessment Coverage &amp; Tool Execution</h3>
-                            <span className="pill status-approved">{covPct}% Coverage</span>
+                            <span className="pill" style={{ background: 'rgba(56, 189, 248, 0.14)', color: '#38bdf8', borderColor: 'rgba(56, 189, 248, 0.35)' }}>
+                              {covPct}% Coverage
+                            </span>
                           </div>
 
-                          <div style={{ padding: '10px 12px', borderRadius: 8, background: 'rgba(15, 23, 42, 0.55)', border: '1px solid rgba(56, 189, 248, 0.3)', marginBottom: 14 }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem', marginBottom: 6 }}>
-                              <strong style={{ color: '#f8fafc' }}>Checks Completed</strong>
-                              <strong style={{ color: '#38bdf8' }}>{covPct}%</strong>
+                          <div style={{ padding: '12px 14px', borderRadius: 8, background: 'rgba(11, 17, 32, 0.72)', border: '1px solid rgba(148, 163, 184, 0.16)', borderLeft: '3px solid #38bdf8', marginBottom: 14 }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 }}>
+                              <strong style={{ color: '#f8fafc', fontSize: '0.88rem' }}>Checks Completed</strong>
+                              <span style={{ color: '#38bdf8', fontSize: '1.25rem', fontWeight: 700 }}>{covPct}%</span>
                             </div>
-                            <div style={{ height: 10, background: '#1e293b', borderRadius: 999, overflow: 'hidden', marginBottom: 6 }}>
-                              <div style={{ width: `${covPct}%`, height: '100%', background: 'linear-gradient(90deg, #38bdf8 0%, #10b981 100%)', borderRadius: 999 }} />
+                            <div style={{ height: 9, background: '#1e293b', borderRadius: 999, overflow: 'hidden', marginBottom: 8 }}>
+                              <div style={{ width: `${covPct}%`, height: '100%', background: 'linear-gradient(90deg, #38bdf8 0%, #34d399 100%)', borderRadius: 999 }} />
                             </div>
-                            <div className="muted" style={{ fontSize: '0.78rem' }}>
+                            <div className="muted" style={{ fontSize: '0.79rem' }}>
                               Coverage ≠ Security Score — skipped or timed-out checks are marked <em>Not Assessed</em>, never secure.
                             </div>
                           </div>
 
-                          <div style={{ marginBottom: 14 }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', marginBottom: 6, flexWrap: 'wrap', gap: 6 }}>
-                              <strong style={{ color: '#f8fafc' }}>Tool Execution Mix ({latestToolsList.length} tools)</strong>
-                              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', fontSize: '0.78rem' }}>
-                                <span><span style={{ color: '#10b981' }}>●</span> Worked {tWorked}</span>
-                                <span><span style={{ color: '#f59e0b' }}>●</span> Skipped {tSkipped}</span>
-                                <span><span style={{ color: '#f97316' }}>●</span> Denied {tDenied}</span>
-                                <span><span style={{ color: '#ef4444' }}>●</span> Failed {tFailed}</span>
-                              </div>
+                          <div style={{ padding: '12px 14px', borderRadius: 8, background: 'rgba(11, 17, 32, 0.72)', border: '1px solid rgba(148, 163, 184, 0.16)', marginBottom: 14 }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem', marginBottom: 8 }}>
+                              <strong style={{ color: '#f8fafc' }}>Tool Execution Mix</strong>
+                              <span className="muted" style={{ fontSize: '0.8rem' }}>{latestToolsList.length} tools</span>
                             </div>
-                            <div style={{ height: 9, background: '#1e293b', borderRadius: 999, overflow: 'hidden', display: 'flex' }}>
-                              <div style={{ width: `${(tWorked / tTotal) * 100}%`, background: '#10b981' }} />
-                              <div style={{ width: `${(tSkipped / tTotal) * 100}%`, background: '#f59e0b' }} />
-                              <div style={{ width: `${(tDenied / tTotal) * 100}%`, background: '#f97316' }} />
-                              <div style={{ width: `${(tFailed / tTotal) * 100}%`, background: '#ef4444' }} />
+                            <div style={{ height: 8, background: '#1e293b', borderRadius: 999, overflow: 'hidden', display: 'flex', marginBottom: 10 }}>
+                              <div style={{ width: `${(tWorked / tTotal) * 100}%`, background: '#34d399' }} />
+                              <div style={{ width: `${(tSkipped / tTotal) * 100}%`, background: '#fbbf24' }} />
+                              <div style={{ width: `${(tDenied / tTotal) * 100}%`, background: '#fb923c' }} />
+                              <div style={{ width: `${(tFailed / tTotal) * 100}%`, background: '#f43f5e' }} />
+                            </div>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 8, textAlign: 'center', fontSize: '0.78rem' }}>
+                              <div style={{ padding: '6px 4px', borderRadius: 6, background: 'rgba(52, 211, 153, 0.1)' }}>
+                                <div style={{ color: '#34d399', fontWeight: 700, fontSize: '1rem' }}>{tWorked}</div>
+                                <div className="muted" style={{ fontSize: '0.74rem' }}>Worked</div>
+                              </div>
+                              <div style={{ padding: '6px 4px', borderRadius: 6, background: 'rgba(251, 191, 36, 0.1)' }}>
+                                <div style={{ color: '#fbbf24', fontWeight: 700, fontSize: '1rem' }}>{tSkipped}</div>
+                                <div className="muted" style={{ fontSize: '0.74rem' }}>Skipped</div>
+                              </div>
+                              <div style={{ padding: '6px 4px', borderRadius: 6, background: 'rgba(251, 146, 60, 0.1)' }}>
+                                <div style={{ color: '#fb923c', fontWeight: 700, fontSize: '1rem' }}>{tDenied}</div>
+                                <div className="muted" style={{ fontSize: '0.74rem' }}>Denied</div>
+                              </div>
+                              <div style={{ padding: '6px 4px', borderRadius: 6, background: 'rgba(244, 63, 94, 0.1)' }}>
+                                <div style={{ color: '#f43f5e', fontWeight: 700, fontSize: '1rem' }}>{tFailed}</div>
+                                <div className="muted" style={{ fontSize: '0.74rem' }}>Failed</div>
+                              </div>
                             </div>
                           </div>
                         </div>
@@ -784,9 +801,9 @@ ${report.aiExecutiveSummary ? `<div class="box"><b>AI-Assisted Executive Summary
                             <tr>
                               <td className="label-col">Checks Breakdown</td>
                               <td>
-                                <span style={{ color: '#6ee7b7', fontWeight: 600 }}>Completed: {(latestCov.completed || []).length}</span> •{' '}
-                                <span style={{ color: '#fca5a5', fontWeight: 600 }}>Failed: {(latestCov.failed || []).length}</span> •{' '}
-                                <span style={{ color: '#fcd34d', fontWeight: 600 }}>Skipped: {(latestCov.skipped || []).length}</span>
+                                <span style={{ color: '#34d399', fontWeight: 600 }}>Completed: {(latestCov.completed || []).length}</span> •{' '}
+                                <span style={{ color: '#f43f5e', fontWeight: 600 }}>Failed: {(latestCov.failed || []).length}</span> •{' '}
+                                <span style={{ color: '#fbbf24', fontWeight: 600 }}>Skipped: {(latestCov.skipped || []).length}</span>
                               </td>
                             </tr>
                             <tr>
