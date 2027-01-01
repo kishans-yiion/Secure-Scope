@@ -57,11 +57,12 @@ export function App() {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [reportAiExplain, setReportAiExplain] = useState<string>('');
   const [retestStatuses, setRetestStatuses] = useState<Record<string, { status: 'in_progress' | 'done' | 'error'; text: string }>>({});
-  const [toasts, setToasts] = useState<Array<{ id: string; kind: 'info' | 'error'; text: string; exiting?: boolean }>>([]);
+  const [toasts, setToasts] = useState<Array<{ id: string; kind: 'info' | 'error'; text: string; exiting?: boolean; requiresApproval?: boolean }>>([]);
   const [infoExiting, setInfoExiting] = useState(false);
   const [errorExiting, setErrorExiting] = useState(false);
   const toastTimersRef = useRef<Record<string, { exit?: ReturnType<typeof setTimeout>; remove?: ReturnType<typeof setTimeout> }>>({});
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
+  const [confirmResetExiting, setConfirmResetExiting] = useState(false);
   const [toolFilter, setToolFilter] = useState<'all' | 'worked' | 'skipped' | 'denied' | 'failed'>('all');
   const topVulnScrollRef = useRef<HTMLDivElement>(null);
   const topVulnTableRef = useRef<HTMLDivElement>(null);
@@ -103,7 +104,16 @@ export function App() {
     }, 350);
   }
 
-  function pushToast(kind: 'info' | 'error', text: string, id?: string) {
+  function closeResetModal(onAfterClose?: () => void) {
+    setConfirmResetExiting(true);
+    setTimeout(() => {
+      setConfirmResetOpen(false);
+      setConfirmResetExiting(false);
+      if (onAfterClose) onAfterClose();
+    }, 280);
+  }
+
+  function pushToast(kind: 'info' | 'error', text: string, id?: string, requiresApproval = false) {
     const tid = id || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     const existingTimers = toastTimersRef.current[tid];
     if (existingTimers?.exit) clearTimeout(existingTimers.exit);
@@ -111,8 +121,10 @@ export function App() {
 
     setToasts((prev) => {
       const filtered = id ? prev.filter((t) => t.id !== id) : prev;
-      return [...filtered.slice(-5), { id: tid, kind, text, exiting: false }];
+      return [...filtered.slice(-5), { id: tid, kind, text, exiting: false, requiresApproval }];
     });
+
+    if (requiresApproval) return;
 
     const exitTimer = setTimeout(() => {
       setToasts((prev) => prev.map((t) => (t.id === tid ? { ...t, exiting: true } : t)));
@@ -549,13 +561,52 @@ ${report.aiExecutiveSummary ? `<div class="box"><b>AI-Assisted Executive Summary
               >
                 ×
               </button>
-              <div
-                key={`toast-prog-${t.id}-${t.text}`}
-                className="floating-toast-progress"
-                style={{ background: t.kind === 'error' ? '#ef4444' : '#38bdf8' }}
-              />
+              {!t.requiresApproval && (
+                <div
+                  key={`toast-prog-${t.id}-${t.text}`}
+                  className="floating-toast-progress"
+                  style={{ background: t.kind === 'error' ? '#ef4444' : '#38bdf8' }}
+                />
+              )}
             </div>
           ))}
+        </div>
+      )}
+      {confirmResetOpen && (
+        <div className={`modal-backdrop${confirmResetExiting ? ' exiting' : ''}`} role="dialog" aria-modal="true">
+          <div className="card modal-dialog">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+              <AlertTriangle size={20} color="#ef4444" />
+              <h3 style={{ margin: 0 }}>Reset All Workspace Data?</h3>
+            </div>
+            <p className="muted" style={{ marginTop: 0 }}>
+              This will permanently delete all registered websites, audits, scan jobs, findings, notifications, and generated reports.
+            </p>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 16 }}>
+              <button type="button" className="btn" onClick={() => closeResetModal()}>
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="btn btn-danger"
+                onClick={() => {
+                  closeResetModal(() => {
+                    void api('/dashboard/reset', { method: 'POST' }).then(() => {
+                      setSelectedFinding(null);
+                      setSelectedReport(null);
+                      setActiveSessionId('');
+                      setActiveSessionAuditId('');
+                      setRetestStatuses({});
+                      setInfo('All dashboard & scan data has been reset.');
+                      return refreshAll();
+                    });
+                  });
+                }}
+              >
+                Yes, Reset All Data
+              </button>
+            </div>
+          </div>
         </div>
       )}
       <aside className="sidebar">
@@ -623,62 +674,6 @@ ${report.aiExecutiveSummary ? `<div class="box"><b>AI-Assisted Executive Summary
         <main className="content">
           {scanningNow && <div className="scan-shimmer" style={{ marginBottom: 12 }} />}
           <div key={tab} className="page-transition">
-
-          {confirmResetOpen && (
-            <div
-              style={{
-                position: 'fixed',
-                inset: 0,
-                background: 'rgba(5, 10, 20, 0.65)',
-                backdropFilter: 'blur(4px)',
-                zIndex: 10000,
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'flex-start',
-                paddingTop: 32,
-              }}
-            >
-              <div
-                className="card"
-                style={{
-                  width: 'min(460px, calc(100vw - 32px))',
-                  border: '1px solid rgba(239, 68, 68, 0.5)',
-                  boxShadow: '0 20px 50px rgba(0, 0, 0, 0.65)',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-                  <AlertTriangle size={20} color="#ef4444" />
-                  <h3 style={{ margin: 0 }}>Reset All Workspace Data?</h3>
-                </div>
-                <p className="muted" style={{ marginTop: 0 }}>
-                  This will permanently delete all registered websites, audits, scan jobs, findings, notifications, and generated reports.
-                </p>
-                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 16 }}>
-                  <button type="button" className="btn" onClick={() => setConfirmResetOpen(false)}>
-                    Cancel
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-danger"
-                    onClick={() => {
-                      setConfirmResetOpen(false);
-                      void api('/dashboard/reset', { method: 'POST' }).then(() => {
-                        setSelectedFinding(null);
-                        setSelectedReport(null);
-                        setActiveSessionId('');
-                        setActiveSessionAuditId('');
-                        setRetestStatuses({});
-                        setInfo('All dashboard & scan data has been reset.');
-                        return refreshAll();
-                      });
-                    }}
-                  >
-                    Yes, Reset All Data
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
 
           {tab === 'overview' && dashboard && (
             <>

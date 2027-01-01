@@ -488,6 +488,44 @@ svg circle, svg path {
   animation: toastProgress 10s linear forwards;
 }
 
+@keyframes modalBackdropIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes modalBackdropOut {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 10, 20, 0.65);
+  backdrop-filter: blur(4px);
+  z-index: 10000;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 24px;
+  animation: modalBackdropIn 0.24s ease-out forwards;
+}
+
+.modal-backdrop.exiting {
+  animation: modalBackdropOut 0.28s ease-in forwards;
+}
+
+.modal-dialog {
+  width: min(480px, calc(100vw - 32px));
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  animation: toastPopIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.modal-backdrop.exiting .modal-dialog {
+  animation: toastPopOut 0.28s ease-in forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
