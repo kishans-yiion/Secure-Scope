@@ -43,6 +43,7 @@ apps/scanner/bin/linux/
 
 # Legacy nested copy
 Secure-Scope/
+tools/antigravity-cli/
 
 # IDE
 .vscode/
