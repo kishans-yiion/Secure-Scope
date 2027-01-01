@@ -57,19 +57,109 @@ export function App() {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [reportAiExplain, setReportAiExplain] = useState<string>('');
   const [retestStatuses, setRetestStatuses] = useState<Record<string, { status: 'in_progress' | 'done' | 'error'; text: string }>>({});
-  const [toasts, setToasts] = useState<Array<{ id: string; kind: 'info' | 'error'; text: string }>>([]);
+  const [toasts, setToasts] = useState<Array<{ id: string; kind: 'info' | 'error'; text: string; exiting?: boolean }>>([]);
+  const [infoExiting, setInfoExiting] = useState(false);
+  const [errorExiting, setErrorExiting] = useState(false);
+  const toastTimersRef = useRef<Record<string, { exit?: ReturnType<typeof setTimeout>; remove?: ReturnType<typeof setTimeout> }>>({});
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
   const [toolFilter, setToolFilter] = useState<'all' | 'worked' | 'skipped' | 'denied' | 'failed'>('all');
   const topVulnScrollRef = useRef<HTMLDivElement>(null);
   const topVulnTableRef = useRef<HTMLDivElement>(null);
 
-  function pushToast(kind: 'info' | 'error', text: string, id?: string) {
-    const tid = id || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    setToasts((prev) => {
-      const filtered = id ? prev.filter((t) => t.id !== id) : prev;
-      return [...filtered.slice(-5), { id: tid, kind, text }];
+  function archiveToNotifications(kind: 'info' | 'error', text: string) {
+    const clean = text.trim();
+    if (!clean) return;
+    setNotifications((prev) => {
+      const sessionMatch = clean.match(/Session\s+(SS-[A-Z0-9-]+)/i);
+      const alreadyExists = prev.some((n) => {
+        const msg = String(n.message || '');
+        if (msg === clean) return true;
+        if (sessionMatch && msg.includes(sessionMatch[1])) return true;
+        return false;
+      });
+      if (alreadyExists) return prev;
+      return [
+        {
+          id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          title: kind === 'error' ? 'Security Alert' : 'System Notification',
+          message: clean,
+          is_read: 0,
+          created_at: new Date().toISOString(),
+        },
+        ...prev,
+      ];
     });
   }
+
+  function dismissToast(tid: string, kind?: 'info' | 'error', text?: string) {
+    const timers = toastTimersRef.current[tid];
+    if (timers?.exit) clearTimeout(timers.exit);
+    if (timers?.remove) clearTimeout(timers.remove);
+    delete toastTimersRef.current[tid];
+    setToasts((prev) => prev.map((t) => (t.id === tid ? { ...t, exiting: true } : t)));
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((x) => x.id !== tid));
+      if (kind && text) archiveToNotifications(kind, text);
+    }, 350);
+  }
+
+  function pushToast(kind: 'info' | 'error', text: string, id?: string) {
+    const tid = id || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const existingTimers = toastTimersRef.current[tid];
+    if (existingTimers?.exit) clearTimeout(existingTimers.exit);
+    if (existingTimers?.remove) clearTimeout(existingTimers.remove);
+
+    setToasts((prev) => {
+      const filtered = id ? prev.filter((t) => t.id !== id) : prev;
+      return [...filtered.slice(-5), { id: tid, kind, text, exiting: false }];
+    });
+
+    const exitTimer = setTimeout(() => {
+      setToasts((prev) => prev.map((t) => (t.id === tid ? { ...t, exiting: true } : t)));
+    }, 9650);
+    const removeTimer = setTimeout(() => {
+      delete toastTimersRef.current[tid];
+      setToasts((prev) => prev.filter((x) => x.id !== tid));
+      archiveToNotifications(kind, text);
+    }, 10000);
+    toastTimersRef.current[tid] = { exit: exitTimer, remove: removeTimer };
+  }
+
+  useEffect(() => {
+    if (!info) {
+      setInfoExiting(false);
+      return;
+    }
+    setInfoExiting(false);
+    const exitTimer = setTimeout(() => setInfoExiting(true), 9650);
+    const clearTimer = setTimeout(() => {
+      archiveToNotifications('info', info);
+      setInfo('');
+      setInfoExiting(false);
+    }, 10000);
+    return () => {
+      clearTimeout(exitTimer);
+      clearTimeout(clearTimer);
+    };
+  }, [info]);
+
+  useEffect(() => {
+    if (!error) {
+      setErrorExiting(false);
+      return;
+    }
+    setErrorExiting(false);
+    const exitTimer = setTimeout(() => setErrorExiting(true), 9650);
+    const clearTimer = setTimeout(() => {
+      archiveToNotifications('error', error);
+      setError('');
+      setErrorExiting(false);
+    }, 10000);
+    return () => {
+      clearTimeout(exitTimer);
+      clearTimeout(clearTimer);
+    };
+  }, [error]);
 
   // Forms
   const [quickUrl, setQuickUrl] = useState('https://');
@@ -374,6 +464,100 @@ ${report.aiExecutiveSummary ? `<div class="box"><b>AI-Assisted Executive Summary
 
   return (
     <div className="layout">
+      {(error || info || toasts.length > 0) && (
+        <div className="floating-toast-stack" role="status" aria-live="polite">
+          {error && (
+            <div
+              key={`error-${error}`}
+              className={`floating-toast${errorExiting ? ' exiting' : ''}`}
+              style={{
+                background: 'rgba(30, 18, 24, 0.94)',
+                border: '1px solid rgba(239, 68, 68, 0.45)',
+                borderLeft: '4px solid #ef4444',
+                color: '#fecaca',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <AlertTriangle size={17} color="#ef4444" style={{ flexShrink: 0 }} />
+                <span style={{ fontSize: '0.9rem' }}>{error}</span>
+              </div>
+              <button
+                type="button"
+                className="btn"
+                style={{ padding: '2px 8px', fontSize: '0.78rem' }}
+                onClick={() => {
+                  archiveToNotifications('error', error);
+                  setError('');
+                }}
+              >
+                ×
+              </button>
+              <div key={`err-prog-${error}`} className="floating-toast-progress" style={{ background: '#ef4444' }} />
+            </div>
+          )}
+          {info && (
+            <div
+              key={`info-${info}`}
+              className={`floating-toast${infoExiting ? ' exiting' : ''}`}
+              style={{
+                background: 'rgba(15, 28, 46, 0.94)',
+                border: '1px solid rgba(16, 185, 129, 0.45)',
+                borderLeft: '4px solid #10b981',
+                color: '#d1fae5',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <CheckCircle2 size={17} color="#10b981" style={{ flexShrink: 0 }} />
+                <span style={{ fontSize: '0.9rem' }}>{info}</span>
+              </div>
+              <button
+                type="button"
+                className="btn"
+                style={{ padding: '2px 8px', fontSize: '0.78rem' }}
+                onClick={() => {
+                  archiveToNotifications('info', info);
+                  setInfo('');
+                }}
+              >
+                ×
+              </button>
+              <div key={`info-prog-${info}`} className="floating-toast-progress" style={{ background: '#10b981' }} />
+            </div>
+          )}
+          {toasts.map((t) => (
+            <div
+              key={t.id}
+              className={`floating-toast${t.exiting ? ' exiting' : ''}`}
+              style={{
+                background: t.kind === 'error' ? 'rgba(30, 18, 24, 0.94)' : 'rgba(15, 28, 46, 0.94)',
+                border: t.kind === 'error' ? '1px solid rgba(239, 68, 68, 0.45)' : '1px solid rgba(56, 189, 248, 0.45)',
+                borderLeft: t.kind === 'error' ? '4px solid #ef4444' : '4px solid #38bdf8',
+                color: t.kind === 'error' ? '#fecaca' : '#e0f2fe',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                {t.kind === 'error'
+                  ? <AlertTriangle size={17} color="#ef4444" style={{ flexShrink: 0 }} />
+                  : <RefreshCw size={16} color="#38bdf8" style={{ flexShrink: 0 }} />}
+                <span style={{ fontSize: '0.9rem' }}>{t.text}</span>
+              </div>
+              <button
+                type="button"
+                className="btn"
+                style={{ padding: '2px 8px', fontSize: '0.78rem' }}
+                onClick={() => dismissToast(t.id, t.kind, t.text)}
+              >
+                ×
+              </button>
+              <div
+                key={`toast-prog-${t.id}-${t.text}`}
+                className="floating-toast-progress"
+                style={{ background: t.kind === 'error' ? '#ef4444' : '#38bdf8' }}
+              />
+            </div>
+          ))}
+        </div>
+      )}
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-logo" aria-hidden="true">
@@ -439,108 +623,6 @@ ${report.aiExecutiveSummary ? `<div class="box"><b>AI-Assisted Executive Summary
         <main className="content">
           {scanningNow && <div className="scan-shimmer" style={{ marginBottom: 12 }} />}
           <div key={tab} className="page-transition">
-          {(error || info || toasts.length > 0) && (
-            <div
-              style={{
-                position: 'fixed',
-                top: 18,
-                left: '50%',
-                transform: 'translateX(-50%)',
-                zIndex: 9999,
-                width: 'min(520px, calc(100vw - 32px))',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 8,
-                pointerEvents: 'none',
-              }}
-            >
-              {error && (
-                <div
-                  style={{
-                    pointerEvents: 'auto',
-                    background: 'rgba(30, 18, 24, 0.94)',
-                    backdropFilter: 'blur(12px)',
-                    border: '1px solid rgba(239, 68, 68, 0.45)',
-                    borderLeft: '4px solid #ef4444',
-                    color: '#fecaca',
-                    borderRadius: 10,
-                    padding: '11px 14px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: 12,
-                    boxShadow: '0 14px 36px rgba(0, 0, 0, 0.55)',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <AlertTriangle size={17} color="#ef4444" style={{ flexShrink: 0 }} />
-                    <span style={{ fontSize: '0.9rem' }}>{error}</span>
-                  </div>
-                  <button type="button" className="btn" style={{ padding: '2px 8px', fontSize: '0.78rem' }} onClick={() => setError('')}>×</button>
-                </div>
-              )}
-              {info && (
-                <div
-                  style={{
-                    pointerEvents: 'auto',
-                    background: 'rgba(15, 28, 46, 0.94)',
-                    backdropFilter: 'blur(12px)',
-                    border: '1px solid rgba(16, 185, 129, 0.45)',
-                    borderLeft: '4px solid #10b981',
-                    color: '#d1fae5',
-                    borderRadius: 10,
-                    padding: '11px 14px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: 12,
-                    boxShadow: '0 14px 36px rgba(0, 0, 0, 0.55)',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <CheckCircle2 size={17} color="#10b981" style={{ flexShrink: 0 }} />
-                    <span style={{ fontSize: '0.9rem' }}>{info}</span>
-                  </div>
-                  <button type="button" className="btn" style={{ padding: '2px 8px', fontSize: '0.78rem' }} onClick={() => setInfo('')}>×</button>
-                </div>
-              )}
-              {toasts.map((t) => (
-                <div
-                  key={t.id}
-                  style={{
-                    pointerEvents: 'auto',
-                    background: t.kind === 'error' ? 'rgba(30, 18, 24, 0.94)' : 'rgba(15, 28, 46, 0.94)',
-                    backdropFilter: 'blur(12px)',
-                    border: t.kind === 'error' ? '1px solid rgba(239, 68, 68, 0.45)' : '1px solid rgba(56, 189, 248, 0.45)',
-                    borderLeft: t.kind === 'error' ? '4px solid #ef4444' : '4px solid #38bdf8',
-                    color: t.kind === 'error' ? '#fecaca' : '#e0f2fe',
-                    borderRadius: 10,
-                    padding: '11px 14px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: 12,
-                    boxShadow: '0 14px 36px rgba(0, 0, 0, 0.55)',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    {t.kind === 'error'
-                      ? <AlertTriangle size={17} color="#ef4444" style={{ flexShrink: 0 }} />
-                      : <RefreshCw size={16} color="#38bdf8" style={{ flexShrink: 0 }} />}
-                    <span style={{ fontSize: '0.9rem' }}>{t.text}</span>
-                  </div>
-                  <button
-                    type="button"
-                    className="btn"
-                    style={{ padding: '2px 8px', fontSize: '0.78rem' }}
-                    onClick={() => setToasts((prev) => prev.filter((x) => x.id !== t.id))}
-                  >
-                    ×
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
 
           {confirmResetOpen && (
             <div
