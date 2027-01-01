@@ -273,3 +273,86 @@ pre.code-box {
   .main-area { height: auto; overflow: visible; }
   .content { overflow-y: visible; }
 }
+
+/* Global Smooth Animations */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulseSoft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.62; }
+}
+
+.content > *, .auth-card {
+  animation: fadeSlideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.card {
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+  border-color: rgba(56, 189, 248, 0.32);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
+}
+
+.step-box {
+  transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.step-box:hover {
+  transform: translateY(-1px);
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+.nav-btn {
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.nav-btn:hover {
+  transform: translateX(3px);
+}
+
+.btn, .tab-chip {
+  transition: transform 0.15s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.btn:hover:not(:disabled), .tab-chip:hover {
+  transform: translateY(-1px);
+}
+
+.btn:active:not(:disabled), .tab-chip:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.btn-primary:hover:not(:disabled) {
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+}
+
+.card tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+.status-running, .status-queued {
+  animation: pulseSoft 1.8s ease-in-out infinite;
+}
+
+svg circle, svg path {
+  transition: stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1), stroke-dasharray 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
