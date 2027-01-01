@@ -349,6 +349,23 @@ svg circle, svg path {
   transition: stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1), stroke-dasharray 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+@keyframes orbitSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.45));
+}
+
+.brand-orbit {
+  transform-origin: 24px 24px;
+  animation: orbitSpin 12s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

@@ -352,7 +352,21 @@ ${report.aiExecutiveSummary ? `<div class="box"><b>AI-Assisted Executive Summary
     <div className="layout">
       <aside className="sidebar">
         <div className="brand">
-          <Shield size={22} color="#10b981" />
+          <div className="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 48 48" width="32" height="32">
+              <defs>
+                <linearGradient id="brandShieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#38bdf8" />
+                  <stop offset="100%" stopColor="#2563eb" />
+                </linearGradient>
+              </defs>
+              <circle className="brand-orbit" cx="24" cy="24" r="21" fill="none" stroke="#38bdf8" strokeOpacity="0.55" strokeWidth="1.5" strokeDasharray="10 6" />
+              <path d="M24 7 L38 12.5 V23 C38 32 32 38.5 24 41.5 C16 38.5 10 32 10 23 V12.5 Z" fill="rgba(7, 20, 43, 0.9)" stroke="url(#brandShieldGrad)" strokeWidth="2" />
+              <rect x="18" y="22.5" width="12" height="9.5" rx="2.5" fill="url(#brandShieldGrad)" />
+              <path d="M20.5 22.5 V19.5 A3.5 3.5 0 0 1 27.5 19.5 V22.5" fill="none" stroke="#bae6fd" strokeWidth="2" strokeLinecap="round" />
+              <circle cx="24" cy="27" r="1.4" fill="#030816" />
+            </svg>
+          </div>
           <span>Secure Scope</span>
           <span className="badge">Phase 1</span>
         </div>
