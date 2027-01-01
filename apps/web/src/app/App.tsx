@@ -339,7 +339,31 @@ ${report.aiExecutiveSummary ? `<div class="box"><b>AI-Assisted Executive Summary
     }
   }
 
-  if (loadingAuth || !session) return <div className="auth-screen">Loading Secure Scope Workspace...</div>;
+  if (loadingAuth || !session) {
+    return (
+      <div className="auth-screen">
+        <div className="loader-shell">
+          <div className="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="56" height="56">
+              <defs>
+                <linearGradient id="loadShieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#38bdf8" />
+                  <stop offset="100%" stopColor="#2563eb" />
+                </linearGradient>
+              </defs>
+              <circle className="brand-orbit" style={{ transformOrigin: '32px 32px' }} cx="32" cy="32" r="28" fill="none" stroke="#38bdf8" strokeOpacity="0.65" strokeWidth="2" strokeDasharray="14 8" />
+              <path d="M32 10 L50 17 V31 C50 43 42 51 32 55 C22 51 14 43 14 31 V17 Z" fill="rgba(7, 20, 43, 0.9)" stroke="url(#loadShieldGrad)" strokeWidth="2.5" />
+              <rect x="24" y="30" width="16" height="12" rx="3" fill="url(#loadShieldGrad)" />
+              <path d="M27 30 V26 A5 5 0 0 1 37 26 V30" fill="none" stroke="#bae6fd" strokeWidth="2.5" strokeLinecap="round" />
+              <circle cx="32" cy="36" r="1.8" fill="#030816" />
+            </svg>
+          </div>
+          <strong style={{ fontSize: '1.05rem', color: '#f8fafc' }}>Loading Secure Scope Workspace...</strong>
+          <div className="scan-shimmer" style={{ width: 220 }} />
+        </div>
+      </div>
+    );
+  }
 
   const filteredFindings = findings.filter((f) => {
     if (sevFilter !== 'all' && f.severity !== sevFilter) return false;
@@ -413,6 +437,8 @@ ${report.aiExecutiveSummary ? `<div class="box"><b>AI-Assisted Executive Summary
         </header>
 
         <main className="content">
+          {scanningNow && <div className="scan-shimmer" style={{ marginBottom: 12 }} />}
+          <div key={tab} className="page-transition">
           {(error || info || toasts.length > 0) && (
             <div
               style={{
@@ -2391,6 +2417,7 @@ ${report.aiExecutiveSummary ? `<div class="box"><b>AI-Assisted Executive Summary
               </table>
             </div>
           )}
+          </div>
         </main>
       </div>
     </div>

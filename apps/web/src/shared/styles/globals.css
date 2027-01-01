@@ -354,6 +354,47 @@ svg circle, svg path {
   to { transform: rotate(360deg); }
 }
 
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes scanShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.page-transition {
+  animation: pageEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.loader-shell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 28px 36px;
+  border-radius: 14px;
+  background: rgba(9, 22, 46, 0.86);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.scan-shimmer {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.15) 0%, #38bdf8 50%, rgba(56, 189, 248, 0.15) 100%);
+  background-size: 200% 100%;
+  animation: scanShimmer 1.4s linear infinite;
+}
+
 .brand-logo {
   display: inline-flex;
   align-items: center;
