@@ -1,9 +1,9 @@
 # Secure Scope — Security Tool Execution Workflow
 
-This document sits at the project root (`c:\Project\TOOL_WORKFLOW.md`) and explains **how every security tool works**, **what each tool tests**, and **how vulnerabilities are normalized and displayed**. Detailed Mermaid diagrams are stored in:
-- [Diagrams/SYSTEM_WORKFLOW.md](file:///c:/Project/Diagrams/SYSTEM_WORKFLOW.md) (End-to-End System Workflow, Two-Layer Sequence Diagram, Authorization & SSRF Flow)
-- [Diagrams/TOOLS_PROCESS_FLOW.md](file:///c:/Project/Diagrams/TOOLS_PROCESS_FLOW.md) (16-Tool Execution Order, Single-Tool Re-test Flow, Output Mapping)
-- [Diagrams/DATA_AND_MODULE_FLOW.md](file:///c:/Project/Diagrams/DATA_AND_MODULE_FLOW.md) (Module Navigation Flow, Finding Lifecycle State Machine, PDF/Certificate Attestation Flow, Database ER Diagram)
+This document (`docs/architecture/diagrams/TOOL_WORKFLOW.md`) explains **how every security tool works**, **what each tool tests**, and **how vulnerabilities are normalized and displayed**. Detailed Mermaid diagrams are stored in:
+- [SYSTEM_WORKFLOW.md](SYSTEM_WORKFLOW.md) (End-to-End System Workflow, Two-Layer Sequence Diagram, Authorization & SSRF Flow)
+- [TOOLS_PROCESS_FLOW.md](TOOLS_PROCESS_FLOW.md) (16-Tool Execution Order, Single-Tool Re-test Flow, Output Mapping)
+- [DATA_AND_MODULE_FLOW.md](DATA_AND_MODULE_FLOW.md) (Module Navigation Flow, Finding Lifecycle State Machine, PDF/Certificate Attestation Flow, Database ER Diagram)
 
 ---
 
