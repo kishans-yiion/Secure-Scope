@@ -57,7 +57,7 @@ export function App() {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [reportAiExplain, setReportAiExplain] = useState<string>('');
   const [retestStatuses, setRetestStatuses] = useState<Record<string, { status: 'in_progress' | 'done' | 'error'; text: string }>>({});
-  const [toasts, setToasts] = useState<Array<{ id: string; kind: 'info' | 'error'; text: string; exiting?: boolean; requiresApproval?: boolean }>>([]);
+  const [toasts, setToasts] = useState<Array<{ id: string; kind: 'info' | 'error'; text: string; exiting?: boolean; requiresApproval?: boolean; skipArchive?: boolean }>>([]);
   const [infoExiting, setInfoExiting] = useState(false);
   const [errorExiting, setErrorExiting] = useState(false);
   const toastTimersRef = useRef<Record<string, { exit?: ReturnType<typeof setTimeout>; remove?: ReturnType<typeof setTimeout> }>>({});
@@ -70,6 +70,9 @@ export function App() {
   function archiveToNotifications(kind: 'info' | 'error', text: string) {
     const clean = text.trim();
     if (!clean) return;
+    if (/^(All notifications cleared\.|No notification data to clear\.|Cleared last notification:|All dashboard & scan data has been reset\.)/i.test(clean)) {
+      return;
+    }
     setNotifications((prev) => {
       const sessionMatch = clean.match(/Session\s+(SS-[A-Z0-9-]+)/i);
       const alreadyExists = prev.some((n) => {
@@ -92,7 +95,7 @@ export function App() {
     });
   }
 
-  function dismissToast(tid: string, kind?: 'info' | 'error', text?: string) {
+  function dismissToast(tid: string, kind?: 'info' | 'error', text?: string, skipArchive = false) {
     const timers = toastTimersRef.current[tid];
     if (timers?.exit) clearTimeout(timers.exit);
     if (timers?.remove) clearTimeout(timers.remove);
@@ -100,7 +103,7 @@ export function App() {
     setToasts((prev) => prev.map((t) => (t.id === tid ? { ...t, exiting: true } : t)));
     setTimeout(() => {
       setToasts((prev) => prev.filter((x) => x.id !== tid));
-      if (kind && text) archiveToNotifications(kind, text);
+      if (!skipArchive && kind && text) archiveToNotifications(kind, text);
     }, 350);
   }
 
@@ -113,7 +116,7 @@ export function App() {
     }, 280);
   }
 
-  function pushToast(kind: 'info' | 'error', text: string, id?: string, requiresApproval = false) {
+  function pushToast(kind: 'info' | 'error', text: string, id?: string, requiresApproval = false, skipArchive = false) {
     const tid = id || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     const existingTimers = toastTimersRef.current[tid];
     if (existingTimers?.exit) clearTimeout(existingTimers.exit);
@@ -121,7 +124,7 @@ export function App() {
 
     setToasts((prev) => {
       const filtered = id ? prev.filter((t) => t.id !== id) : prev;
-      return [...filtered.slice(-5), { id: tid, kind, text, exiting: false, requiresApproval }];
+      return [...filtered.slice(-5), { id: tid, kind, text, exiting: false, requiresApproval, skipArchive }];
     });
 
     if (requiresApproval) return;
@@ -132,7 +135,7 @@ export function App() {
     const removeTimer = setTimeout(() => {
       delete toastTimersRef.current[tid];
       setToasts((prev) => prev.filter((x) => x.id !== tid));
-      archiveToNotifications(kind, text);
+      if (!skipArchive) archiveToNotifications(kind, text);
     }, 10000);
     toastTimersRef.current[tid] = { exit: exitTimer, remove: removeTimer };
   }
@@ -432,7 +435,12 @@ ${report.aiExecutiveSummary ? `<div class="box"><b>AI-Assisted Executive Summary
         setActiveSessionId('');
         setActiveSessionAuditId('');
       }
-      setInfo(res.deleted ? `Cleared last ${scope}: ${res.label || 'done'}.` : `No ${scope} data to clear.`);
+      const msg = res.deleted ? `Cleared last ${scope}: ${res.label || 'done'}.` : `No ${scope} data to clear.`;
+      if (scope === 'notification') {
+        pushToast('info', msg, 'notif-clear', false, true);
+      } else {
+        setInfo(msg);
+      }
       await refreshAll();
     } catch (err: any) {
       setError(err.message);
@@ -557,7 +565,7 @@ ${report.aiExecutiveSummary ? `<div class="box"><b>AI-Assisted Executive Summary
                 type="button"
                 className="btn"
                 style={{ padding: '2px 8px', fontSize: '0.78rem' }}
-                onClick={() => dismissToast(t.id, t.kind, t.text)}
+                onClick={() => dismissToast(t.id, t.kind, t.text, Boolean(t.skipArchive))}
               >
                 ×
               </button>
@@ -2337,7 +2345,7 @@ ${report.aiExecutiveSummary ? `<div class="box"><b>AI-Assisted Executive Summary
                     <button
                       className="btn btn-danger"
                       type="button"
-                      onClick={() => void api('/notifications', { method: 'DELETE' }).then(() => { setInfo('All notifications cleared.'); return refreshAll(); })}
+                      onClick={() => void api('/notifications', { method: 'DELETE' }).then(() => { pushToast('info', 'All notifications cleared.', 'notif-clear', false, true); return refreshAll(); })}
                     >
                       Clear All Notifications
                     </button>
