@@ -40,6 +40,9 @@ storage/backups/
 apps/scanner/bin/windows/
 apps/scanner/bin/linux/
 
+# Legacy nested copy
+Secure-Scope/
+
 # IDE
 .vscode/
 .idea/
