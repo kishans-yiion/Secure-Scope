@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "1.1",
+  "reportId": "{{reportId}}",
+  "auditId": "{{auditId}}",
+  "targetUrl": "{{targetUrl}}",
+  "overallStatus": "{{overallStatus}}",
+  "authorizedScope": "{{authorizedScope}}",
+  "coveragePercent": "{{coveragePercent}}",
+  "findingsSummary": "{{findingsSummary}}",
+  "scanDate": "{{scanDate}}",
+  "sha256Hash": "{{sha256Hash}}",
+  "evidence": []
+}

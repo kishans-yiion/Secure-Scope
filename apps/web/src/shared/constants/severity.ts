@@ -1,0 +1,30 @@
+export const SEVERITY_LEGEND = [
+  { level: 'Critical', color: '#ef4444', desc: 'Severe security exposure requiring immediate attention.' },
+  { level: 'High', color: '#f97316', desc: 'Significant weakness requiring urgent remediation.' },
+  { level: 'Medium', color: '#f59e0b', desc: 'Meaningful security weakness requiring planned remediation.' },
+  { level: 'Low', color: '#38bdf8', desc: 'Limited impact or lower-priority weakness.' },
+  { level: 'Informational', color: '#94a3b8', desc: 'Security observation that is not necessarily a vulnerability.' },
+];
+
+export const TOOL_USAGE_INFO: Record<string, string> = {
+  'MDN HTTP Observatory': 'Analyzes HTTPS security headers (HSTS, CSP, X-Frame-Options, nosniff, Referrer-Policy) -> URL Details & Findings.',
+  'Google Lighthouse (Passive Rubric)': 'Checks HTTPS HTML for mixed-content http:// references & insecure form actions -> Findings.',
+  'Wappalyzer (Tech Stack)': 'Fingerprints server headers, CDN/WAF, and HTML framework signatures -> Technologies row.',
+  'cURL / HTTP Fetch': 'Fetches HTTP status, redirect chain, CORS headers, and redacted Set-Cookie flags -> URL Details & Findings.',
+  'dnspython': 'Queries A, AAAA, TXT, MX, NS DNS records for the target domain -> DNS Records.',
+  'SPF / DMARC DNS Auditor': 'Checks SPF (v=spf1) and DMARC (_dmarc) TXT records to detect email spoofing gaps -> Findings.',
+  'robots.txt Exposure Checker': 'Passively inspects /robots.txt for sensitive admin/backup/internal path hints -> Findings.',
+  'HTTP->HTTPS Redirect Checker': 'Checks whether plain HTTP redirects to HTTPS -> Findings.',
+  'httpx': 'Probes HTTP status, byte size, and page title -> URL Details & Tools table.',
+  'Website Page Crawler': 'Discovers & checks internal same-origin pages under the target URL for per-page vulnerabilities -> URL Details & Findings.',
+  'OWASP ZAP': 'Runs OWASP ZAP headless quick-scan for web app alerts -> Findings.',
+  'dnsx': 'Verifies live DNS resolution for the approved hostname -> DNS Records.',
+  'Subfinder': 'Passively enumerates subdomains within the root domain -> Findings.',
+  'OWASP Amass': 'Performs bounded passive asset mapping for external domain entries -> Findings.',
+  'WhatWeb': 'Runs Ruby-based passive technology fingerprinting -> Technologies row.',
+  'testssl.sh': 'Inspects TLS protocol version, cipher suite, and certificate expiration -> URL Details & Findings.',
+  'Nuclei': 'Runs targeted template checks against the target URL -> Findings.',
+  'Wapiti': 'Scans the target URL for web application vulnerabilities/anomalies -> Findings.',
+  'Wapiti (Full Active)': 'Active web vulnerability scanner.',
+  'Nmap (Top-100 Ports)': 'Scans top-100 TCP ports on the single approved host -> Findings (requires Active/Advanced mode).',
+};

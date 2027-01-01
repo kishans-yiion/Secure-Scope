@@ -1,0 +1,11 @@
+{
+  "name": "securescope-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev:api": "npm --prefix apps/api run dev",
+    "dev:web": "npm --prefix apps/web run dev",
+    "build": "npm --prefix apps/api run build && npm --prefix apps/web run build",
+    "test:api": "node --import tsx --test apps/api/tests/integration/app.test.ts"
+  }
+}

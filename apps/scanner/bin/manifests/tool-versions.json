@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "1.0.0",
+  "tools": [
+    { "id": "python-dns-http", "name": "Python 3 Passive Engine", "version": "2.1.0" },
+    { "id": "dnspython", "name": "dnspython", "version": "installed" },
+    { "id": "curl", "name": "cURL", "version": "system" },
+    { "id": "httpx", "name": "httpx HTTP Prober", "version": "0.29+" },
+    { "id": "nmap", "name": "Nmap", "version": "7.80+" },
+    { "id": "wapiti", "name": "Wapiti", "version": "3.3.8" },
+    { "id": "nuclei", "name": "Nuclei", "version": "latest" },
+    { "id": "dnsx", "name": "dnsx", "version": "latest" },
+    { "id": "subfinder", "name": "Subfinder", "version": "latest" },
+    { "id": "amass", "name": "OWASP Amass", "version": "latest" },
+    { "id": "testssl.sh", "name": "testssl.sh", "version": "git" },
+    { "id": "whatweb", "name": "WhatWeb", "version": "git" },
+    { "id": "owasp-zap", "name": "OWASP ZAP", "version": "2.17+" }
+  ]
+}

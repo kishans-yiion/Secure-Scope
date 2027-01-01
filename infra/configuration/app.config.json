@@ -1,0 +1,7 @@
+{
+  "service": "securescope",
+  "apiPort": 4000,
+  "webPort": 5173,
+  "strictPort": true,
+  "protectedStorage": ["storage/database", "storage/evidence", "storage/reports"]
+}

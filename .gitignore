@@ -1,0 +1,49 @@
+# Node.js dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# SQLite runtime files
+*.db
+*.db-shm
+*.db-wal
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+tmp/
+temp/
+storage/temporary/
+
+# Local reports and evidence
+storage/database/
+storage/evidence/
+storage/reports/
+storage/backups/
+
+# External scanner binaries
+apps/scanner/bin/windows/
+apps/scanner/bin/linux/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,27 @@
+FROM python:3.11-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc \
+    libffi-dev \
+    libssl-dev \
+    nmap \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+COPY apps/scanner/requirements.txt ./
+COPY apps/scanner/requirements-dev.txt ./
+
+RUN pip install --no-cache-dir -r requirements.txt \
+    && pip install --no-cache-dir -r requirements-dev.txt
+
+COPY apps/scanner/src ./src
+COPY apps/scanner/scanner.py ./
+COPY apps/scanner/bin/linux ./bin/linux
+
+RUN if [ -d ./bin/linux ] && [ "$(ls -A ./bin/linux)" ]; then chmod +x ./bin/linux/*; fi
+
+ENV PYTHONUNBUFFERED=1
+ENV SECURESCOPE_BIN_PATH=/app/bin/linux
+
+CMD ["python", "scanner.py", "--help"]

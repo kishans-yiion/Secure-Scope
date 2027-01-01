@@ -1,0 +1,45 @@
+{
+  "api": {
+    "port": 4000,
+    "host": "0.0.0.0",
+    "corsOrigin": "https://your-domain.com",
+    "rateLimit": {
+      "windowMs": 900000,
+      "maxRequests": 200
+    }
+  },
+  "web": {
+    "port": 5173,
+    "host": "0.0.0.0"
+  },
+  "database": {
+    "path": "./storage/database/securescope.db",
+    "busyTimeout": 5000
+  },
+  "scanner": {
+    "maxConcurrentTools": 2,
+    "defaultTimeoutMs": 120000,
+    "binPath": "./apps/scanner/bin/linux"
+  },
+  "storage": {
+    "evidencePath": "./storage/evidence",
+    "reportsPath": "./storage/reports",
+    "backupsPath": "./storage/backups"
+  },
+  "security": {
+    "helmet": {
+      "contentSecurityPolicy": true,
+      "hsts": {
+        "maxAge": 31536000,
+        "includeSubDomains": true
+      }
+    },
+    "cors": {
+      "credentials": true
+    }
+  },
+  "logging": {
+    "level": "info",
+    "format": "json"
+  }
+}

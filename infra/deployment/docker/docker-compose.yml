@@ -1,0 +1,44 @@
+services:
+  api:
+    build:
+      context: ../../..
+      dockerfile: infra/deployment/docker/Dockerfile.api
+    ports:
+      - "4000:4000"
+    env_file:
+      - ../../../.env
+    volumes:
+      - ../../../storage:/app/storage
+      - ../../../apps/api/data:/app/apps/api/data
+    environment:
+      - NODE_ENV=production
+      - HOST=0.0.0.0
+      - PORT=4000
+      - SECURESCOPE_DB_PATH=/app/storage/database/securescope.db
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ../../..
+      dockerfile: infra/deployment/docker/Dockerfile.web
+    ports:
+      - "5173:80"
+    env_file:
+      - ../../../.env
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  scanner:
+    build:
+      context: ../../..
+      dockerfile: infra/deployment/docker/Dockerfile.scanner
+    env_file:
+      - ../../../.env
+    volumes:
+      - ../../../storage:/app/storage
+      - ../../../apps/scanner/bin:/app/apps/scanner/bin
+    environment:
+      - SECURESCOPE_BIN_PATH=/app/apps/scanner/bin/linux
+      - PYTHONUNBUFFERED=1
+    restart: "no"
