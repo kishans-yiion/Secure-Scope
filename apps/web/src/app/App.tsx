@@ -657,17 +657,18 @@ ${report.aiExecutiveSummary ? `<div class="box"><b>AI-Assisted Executive Summary
       </aside>
 
       <div className="main-area">
-        <header className="topbar">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <strong>Single-User Workspace</strong>
-            <span className="pill status-approved">Full Review Access</span>
-          </div>
+        <header className="topbar" style={{ justifyContent: scanningNow ? 'space-between' : 'flex-end' }}>
+          {scanningNow && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <RefreshCw size={14} color="#38bdf8" />
+              <span className="muted" style={{ fontSize: '0.85rem' }}>{liveStage || 'Scan in progress...'}</span>
+            </div>
+          )}
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <button className="btn" onClick={() => setTab('governance')} title="Notifications">
               <Bell size={14} /> {notifications.filter((n) => !n.is_read).length} unread
             </button>
-            <span className="muted">{profileName || session.user.fullName}</span>
           </div>
         </header>
 
